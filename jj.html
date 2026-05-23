@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaming Electronics Exam</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:
+linear-gradient(135deg,#020617,#0f172a,#111827,#1e3a8a);
+min-height:100vh;
+padding:20px;
+color:white;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+background:rgba(15,23,42,0.95);
+padding:30px;
+border-radius:25px;
+border:2px solid #38bdf8;
+box-shadow:
+0 0 20px #2563eb,
+0 0 40px #06b6d4;
+}
+
+h1{
+text-align:center;
+font-size:45px;
+margin-bottom:25px;
+color:#38bdf8;
+text-shadow:
+0 0 10px #38bdf8,
+0 0 20px #2563eb;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+flex-wrap:wrap;
+gap:15px;
+}
+
+.studentName{
+background:linear-gradient(45deg,#2563eb,#06b6d4);
+padding:14px 22px;
+border-radius:15px;
+font-size:22px;
+font-weight:bold;
+box-shadow:0 0 15px #38bdf8;
+}
+
+.timer{
+background:linear-gradient(45deg,#dc2626,#ef4444);
+padding:14px 22px;
+border-radius:15px;
+font-size:22px;
+font-weight:bold;
+box-shadow:0 0 15px #ef4444;
+}
+
+.question{
+background:#111827;
+padding:22px;
+border-radius:20px;
+margin-bottom:25px;
+border:2px solid #2563eb;
+transition:0.3s;
+}
+
+.question:hover{
+transform:scale(1.01);
+box-shadow:
+0 0 20px #06b6d4,
+0 0 30px #2563eb;
+}
+
+.question h3{
+margin-bottom:18px;
+line-height:1.7;
+font-size:22px;
+color:#f8fafc;
+}
+
+.answers label{
+display:block;
+background:#1e293b;
+padding:16px;
+margin:12px 0;
+border-radius:14px;
+cursor:pointer;
+transition:0.3s;
+font-size:18px;
+border:1px solid #334155;
+color:white;
+}
+
+.answers label:hover{
+background:#2563eb;
+transform:translateX(5px);
+box-shadow:0 0 15px #38bdf8;
+}
+
+textarea{
+width:100%;
+height:120px;
+padding:15px;
+border-radius:15px;
+border:2px solid #2563eb;
+font-size:18px;
+resize:none;
+margin-top:10px;
+background:#0f172a;
+color:white;
+}
+
+button{
+width:100%;
+padding:18px;
+border:none;
+border-radius:15px;
+background:
+linear-gradient(45deg,#2563eb,#06b6d4);
+color:white;
+font-size:24px;
+font-weight:bold;
+cursor:pointer;
+margin-top:20px;
+transition:0.3s;
+box-shadow:
+0 0 15px #38bdf8;
+}
+
+button:hover{
+transform:scale(1.02);
+box-shadow:
+0 0 25px #06b6d4,
+0 0 40px #2563eb;
+}
+
+.scoreBox{
+background:#111827;
+padding:30px;
+border-radius:20px;
+font-size:32px;
+font-weight:bold;
+line-height:2;
+margin-top:25px;
+text-align:center;
+border:2px solid #22c55e;
+box-shadow:
+0 0 20px #22c55e;
+color:white;
+}
+
+.correct{
+background:#22c55e !important;
+color:white !important;
+font-weight:bold;
+box-shadow:0 0 15px #22c55e;
+}
+
+.wrong{
+background:#ef4444 !important;
+color:white !important;
+font-weight:bold;
+box-shadow:0 0 15px #ef4444;
+}
+
+.locked{
+pointer-events:none;
+}
+
+.startScreen{
+text-align:center;
+}
+
+.startScreen input{
+width:100%;
+padding:18px;
+font-size:20px;
+border-radius:15px;
+border:2px solid #2563eb;
+margin-top:20px;
+background:#0f172a;
+color:white;
+}
+
+.hidden{
+display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="startScreen" class="startScreen">
+
+<h1>⚡ Gaming Electronics Exam ⚡</h1>
+
+<input type="text" id="studentInput" placeholder="Enter Student Name">
+
+<button onclick="startExam()">🎮 Start Exam</button>
+
+</div>
+
+<div id="examScreen" class="hidden">
+
+<div class="topbar">
+
+<div class="studentName" id="studentName"></div>
+
+<div class="timer">
+⏰ Time Left:
+<span id="time">30:00</span>
+</div>
+
+</div>
+
+<div id="quiz"></div>
+
+<button onclick="submitQuiz()">✅ Finish Exam</button>
+
+<div id="result"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+type:"mcq",
+q:"Protons within the nucleus of an atom carry a negative charge.",
+options:["True","False"],
+answer:"False"
+},
+
+{
+type:"mcq",
+q:"Materials like copper and silver are considered good conductors because they permit many electrons to move freely.",
+options:["True","False"],
+answer:"True"
+},
+
+{
+type:"mcq",
+q:"According to Coulomb’s Law, like charges attract each other.",
+options:["True","False"],
+answer:"False"
+},
+
+{
+type:"mcq",
+q:"In an electrical circuit, current is measured in Amperes.",
+options:["True","False"],
+answer:"True"
+},
+
+{
+type:"mcq",
+q:"Resistance increases if conductor length increases.",
+options:["True","False"],
+answer:"True"
+},
+
+{
+type:"mcq",
+q:"Ohm’s Law states current varies inversely with voltage.",
+options:["True","False"],
+answer:"False"
+},
+
+{
+type:"mcq",
+q:"Voltage is the same across resistors in parallel.",
+options:["True","False"],
+answer:"True"
+},
+
+{
+type:"mcq",
+q:"An electron carries a positive charge.",
+options:["True","False"],
+answer:"False"
+},
+
+{
+type:"mcq",
+q:"A resistor converts electrical energy into heat.",
+options:["True","False"],
+answer:"True"
+},
+
+{
+type:"mcq",
+q:"A capacitor stores energy in magnetic field.",
+options:["True","False"],
+answer:"False"
+},
+
+{
+type:"mcq",
+q:"An inductor resists sudden current changes.",
+options:["True","False"],
+answer:"True"
+},
+
+{
+type:"mcq",
+q:"KVL states sum of voltages in closed loop is zero.",
+options:["True","False"],
+answer:"True"
+},
+
+{
+type:"mcq",
+q:"KCL states algebraic sum of currents at node is zero.",
+options:["True","False"],
+answer:"True"
+},
+
+{
+type:"mcq",
+q:"Which material is classified as an insulator?",
+options:["Aluminum","Silver","Glass","Copper"],
+answer:"Glass"
+},
+
+{
+type:"mcq",
+q:"If voltage = 12V and resistance = 24Ω, current = ?",
+options:["0.5 A","1.2 A","288 A","2 A"],
+answer:"0.5 A"
+},
+
+{
+type:"mcq",
+q:"In series circuit, total resistance:",
+options:[
+"Remains constant",
+"Decreases",
+"Becomes zero",
+"Increases"
+],
+answer:"Increases"
+},
+
+{
+type:"mcq",
+q:"Total resistance of three 15Ω parallel resistors?",
+options:["3Ω","45Ω","15Ω","5Ω"],
+answer:"5Ω"
+},
+
+{
+type:"mcq",
+q:"The unit of electric current is:",
+options:["Volt","Coulomb","Ampere","Ohm"],
+answer:"Ampere"
+},
+
+{
+type:"mcq",
+q:"Current mathematically equals:",
+options:["I=V/R","I=dq/dt","I=q×t","I=V×C"],
+answer:"I=dq/dt"
+},
+
+{
+type:"mcq",
+q:"Three 1.5V cells in series equal:",
+options:["1.5V","3V","4.5V","0.5V"],
+answer:"4.5V"
+},
+
+{
+type:"mcq",
+q:"Which component converts electrical energy into heat?",
+options:["Capacitor","Inductor","Resistor","Battery"],
+answer:"Resistor"
+},
+
+{
+type:"mcq",
+q:"A capacitor stores electrical energy in:",
+options:[
+"Magnetic field",
+"Heat",
+"Electric field",
+"Chemical energy"
+],
+answer:"Electric field"
+},
+
+{
+type:"mcq",
+q:"The element that resists sudden changes in current is:",
+options:[
+"Resistor",
+"Capacitor",
+"Inductor",
+"Transformer"
+],
+answer:"Inductor"
+},
+
+{
+type:"mcq",
+q:"Voltmeter should be connected:",
+options:["Series","Parallel","Both","Closed loop"],
+answer:"Parallel"
+},
+
+{
+type:"mcq",
+q:"Pure semiconductor is called:",
+options:[
+"Extrinsic semiconductor",
+"P-type semiconductor",
+"Intrinsic semiconductor",
+"N-type"
+],
+answer:"Intrinsic semiconductor"
+},
+
+{
+type:"mcq",
+q:"The process of adding impurities to semiconductor is called:",
+options:[
+"Charging",
+"Biasing",
+"Doping",
+"Amplifying"
+],
+answer:"Doping"
+},
+
+{
+type:"mcq",
+q:"Reverse current is mainly due to:",
+options:[
+"Majority carriers",
+"Minority carriers",
+"Impurities",
+"External doping"
+],
+answer:"Minority carriers"
+},
+
+{
+type:"essay",
+q:"Explain Ohm’s Law."
+},
+
+{
+type:"essay",
+q:"Define electric current."
+},
+
+{
+type:"essay",
+q:"What is the function of a capacitor?"
+},
+
+{
+type:"essay",
+q:"Explain the difference between series and parallel circuits."
+},
+
+{
+type:"essay",
+q:"What is the function of a transformer?"
+},
+
+{
+type:"essay",
+q:"Define voltage."
+},
+
+{
+type:"essay",
+q:"Explain Kirchhoff’s Current Law (KCL)."
+},
+
+{
+type:"essay",
+q:"What is the function of an ohmmeter?"
+}
+
+];
+
+const quiz = document.getElementById("quiz");
+
+questions.forEach((item,index)=>{
+
+let div = document.createElement("div");
+
+div.classList.add("question");
+
+div.innerHTML = `<h3>${index+1}) ${item.q}</h3>`;
+
+if(item.type === "mcq"){
+
+let answersDiv = document.createElement("div");
+
+answersDiv.classList.add("answers");
+
+item.options.forEach(option=>{
+
+answersDiv.innerHTML += `
+
+<label>
+
+<input type="radio" name="q${index}" value="${option}">
+
+${option}
+
+</label>
+
+`;
+
+});
+
+div.appendChild(answersDiv);
+
+}
+
+if(item.type === "essay"){
+
+div.innerHTML += `
+
+<textarea placeholder="Write your answer here..."></textarea>
+
+`;
+
+}
+
+quiz.appendChild(div);
+
+});
+
+function startExam(){
+
+let student =
+document.getElementById("studentInput").value;
+
+if(student === ""){
+
+alert("Please enter student name");
+
+return;
+
+}
+
+document.getElementById("studentName").innerHTML =
+"👨‍🎓 " + student;
+
+document.getElementById("startScreen")
+.classList.add("hidden");
+
+document.getElementById("examScreen")
+.classList.remove("hidden");
+
+startTimer();
+
+}
+
+let timeLeft = 1800;
+
+function startTimer(){
+
+const timer = setInterval(()=>{
+
+let minutes = Math.floor(timeLeft / 60);
+
+let seconds = timeLeft % 60;
+
+seconds = seconds < 10 ? "0"+seconds : seconds;
+
+document.getElementById("time").innerHTML =
+minutes + ":" + seconds;
+
+timeLeft--;
+
+if(timeLeft < 0){
+
+clearInterval(timer);
+
+submitQuiz();
+
+}
+
+},1000);
+
+}
+
+function submitQuiz(){
+
+let score = 0;
+let total = 0;
+
+questions.forEach((item,index)=>{
+
+if(item.type === "mcq"){
+
+total++;
+
+let selected =
+document.querySelector(`input[name="q${index}"]:checked`);
+
+let labels =
+document.querySelectorAll(`input[name="q${index}"]`);
+
+labels.forEach(input=>{
+
+let label = input.parentElement;
+
+label.classList.add("locked");
+
+if(input.value === item.answer){
+
+label.classList.add("correct");
+
+}
+
+if(
+selected &&
+input.value === selected.value &&
+selected.value !== item.answer
+){
+
+label.classList.add("wrong");
+
+}
+
+});
+
+if(selected &&
+selected.value === item.answer){
+
+score++;
+
+}
+
+}
+
+});
+
+let percentage =
+Math.round((score / total) * 100);
+
+document.getElementById("result").innerHTML = `
+
+<div class="scoreBox">
+
+✅ Correct Answers: ${score} / ${total}
+
+<br><br>
+
+🎯 Score: ${percentage}%
+
+</div>
+
+`;
+
+window.scrollTo({
+top:document.body.scrollHeight,
+behavior:"smooth"
+});
+
+}
+
+</script>
+
+</body>
+</html>
